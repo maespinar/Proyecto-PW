@@ -3,6 +3,10 @@
 Estas instrucciones se aplican a todo el repositorio. Al modificar una historia,
 conserva las convenciones existentes y mantén su integración con las demás.
 
+El frontend vive en `frontend/src/`; las rutas `src/...` de esta guía son relativas
+a esa carpeta. El backend vive en `backend/` y se ejecuta por separado con
+`cd backend` y `npm run dev`.
+
 ## Contexto y alcance
 
 - Plataforma de prácticas preprofesionales para estudiantes de la Universidad de Lima y empresas.
@@ -84,7 +88,7 @@ directorio `src/HU-N/` y crea solo las carpetas que necesita:
 - Conserva las rutas, identificadores, enlaces entre historias y redirecciones de compatibilidad existentes al integrar cambios.
 - Mantén un único repositorio, ramas por integrante e integración mediante pull requests revisados por otro miembro del equipo.
 - Realiza cambios acotados al objetivo. Respeta el trabajo local existente y no reviertas modificaciones ajenas.
-- Nunca incluyas credenciales en el repositorio. Usa variables de entorno para la configuración y recuerda que los valores expuestos al frontend son públicos.
+- La conexión local a PostgreSQL se configura en `backend/src/config/database.js`, siguiendo el modelo del curso. No uses credenciales de producción ni de otros servicios; los valores del frontend son públicos.
 - Actualiza el README cuando cambien los flujos, rutas, estructura o pasos de verificación. Distingue las funciones implementadas de las pendientes y de las simuladas.
 
 ## Verificación sin tests automatizados

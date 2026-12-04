@@ -143,8 +143,8 @@ contempla su estado vacío.
 almacenan cifradas. Los servicios responden con los códigos HTTP que corresponden.
 
 **Código**. Organizado por capas: sin acceso a datos en los controladores ni consultas dentro de los
-componentes de interfaz. El repositorio no contiene credenciales; estas se manejan con variables de
-entorno.
+componentes de interfaz. La conexión local a PostgreSQL se configura en `backend/src/config/database.js`,
+siguiendo el modelo del curso.
 
 ### Tecnologías
 | Componente | Tecnología |
@@ -160,14 +160,57 @@ No se admiten plantillas de administración, temas comerciales, ni el uso de ser
 construcción de algún elemento del sistema (por ejemplo: NestJs para el backend, o Firebase para
 scaffolding de APIs). Se puede utilizar librerías de componentes como Material UI, o similares.
 
-### Organización del frontend
+### Estructura del repositorio
 
-Se usa la separación por responsabilidad de HU-2 como referencia para cada historia. La raíz de `src/` contiene únicamente la composición de la aplicación, su arranque y los estilos globales:
+El proyecto se divide en dos aplicaciones independientes:
 
 ```text
-src/
+Proyecto-PW/
+├── backend/            # API REST con Express, Sequelize y PostgreSQL
+│   ├── app.js
+│   ├── index.js
+│   ├── seed.js
+│   ├── sql/schema.sql
+│   └── src/
+└── frontend/           # Aplicación React con Vite
+    ├── index.html
+    ├── vite.config.js
+    └── src/
+```
+
+- `backend/`: contiene las rutas `/api`, los modelos, repositorios, servicios, validaciones y datos semilla. Consulta `backend/README.md` para los endpoints, la conexión y la carga de datos.
+- `frontend/`: conserva la interfaz de la primera entrega. Las rutas `src/...` que se mencionan en esta guía son relativas a `frontend/src/`.
+
+Antes de arrancar el backend, revisa `backend/src/config/database.js` y ajusta el usuario y la contraseña de PostgreSQL a los de tu equipo. La base `proyecto_pw_db` debe existir.
+
+Se necesitan dos terminales. En la primera se levanta el backend:
+
+```bash
+cd backend
+npm install
+npm run seed -- --force
+npm run dev
+```
+
+En la segunda se levanta el frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite abre el frontend en `http://localhost:5173` y este apunta al backend local `http://localhost:3005`. Si cambias el puerto del backend, actualiza `BASE_URL` en `frontend/src/api.js`.
+
+### Organización del frontend
+
+Se usa la separación por responsabilidad de HU-2 como referencia para cada historia. La raíz de `frontend/src/` contiene únicamente la composición de la aplicación, su arranque, el cliente HTTP y los estilos globales:
+
+```text
+frontend/src/
 ├── App.jsx
 ├── main.jsx
+├── api.js
 ├── index.css
 ├── HU-1/
 │   ├── assets/
@@ -212,6 +255,12 @@ En HU-4, `context/GuardadasContext.jsx` exporta únicamente `GuardadasProvider`;
 Se crean solo las carpetas que cada historia necesita. HU-1 usa `services/sesionService.js` para simular la validación y persistir el indicador de sesión; `context/useSesion.js` coordina su estado y escucha cambios de almacenamiento entre pestañas, sin necesitar un Provider. Si una historia tiene varias rutas, puede agruparlas en un archivo de entrada como `RutasPerfil.jsx`; `App.jsx` integra las historias y compone el encabezado y el pie.
 
 Por ahora, `Header` y `Footer` se conservan en `HU-1/components/`, desde donde `App.jsx` los utiliza para todas las vistas. `Header` selecciona la variante pública o `HeaderAutenticado` según el usuario recibido; las páginas no componen otro encabezado. Los estilos de ambas variantes están delimitados para que convivan entre historias. Si se crea el módulo compartido del equipo, estos componentes se trasladarán allí junto con sus estilos. Las variables de diseño y las reglas base de toda la aplicación están en `index.css`.
+
+### Estado del backend
+
+El backend ya incluye el esquema de las entidades compartidas (usuarios, estudiantes, empresas, convocatorias, postulaciones, guardadas, habilidades, experiencias, enlaces, notas internas y sesiones), los endpoints REST descritos en `backend/README.md`, la carga de datos semilla y las instrucciones para ejecutarlo en local. Las contraseñas se almacenan con `bcrypt` y las rutas privadas usan sesiones con token y autorización por rol.
+
+La interfaz continúa funcionando con los servicios y el almacenamiento local de la primera entrega. `frontend/src/api.js` concentra la URL del backend y el envío del token; la sustitución de cada servicio local por las llamadas a la API se realizará de forma incremental para no romper los flujos existentes. El detalle de los endpoints y de las credenciales de prueba está en `backend/README.md`.
 
 ### Probar el inicio de sesión
 
