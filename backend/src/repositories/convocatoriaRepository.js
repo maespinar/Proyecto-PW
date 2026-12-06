@@ -1,5 +1,5 @@
-import { Op } from 'sequelize'
-import { Convocatoria, Empresa, Postulacion } from '../models/index.js'
+﻿import { Op } from 'sequelize'
+import { Convocatoria, Empresa, Postulacion } from '../models/relaciones.js'
 
 const incluirEmpresa = [{ model: Empresa, as: 'empresa' }]
 

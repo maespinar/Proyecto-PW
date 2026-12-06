@@ -1,4 +1,4 @@
-import { Enlace, Estudiante, Experiencia, Habilidad } from '../models/index.js'
+﻿import { Enlace, Estudiante, Experiencia, Habilidad } from '../models/relaciones.js'
 
 const incluirPerfil = [
   { model: Habilidad, as: 'habilidades' },

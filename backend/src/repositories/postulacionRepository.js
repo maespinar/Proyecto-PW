@@ -1,4 +1,4 @@
-import { Convocatoria, Empresa, Estudiante, Habilidad, Experiencia, Enlace, NotaPostulacion, Postulacion } from '../models/index.js'
+﻿import { Convocatoria, Empresa, Estudiante, Habilidad, Experiencia, Enlace, NotaPostulacion, Postulacion } from '../models/relaciones.js'
 
 const incluirConvocatoria = [{
   model: Convocatoria,

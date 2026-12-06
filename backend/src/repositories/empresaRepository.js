@@ -1,4 +1,4 @@
-import { Convocatoria, Empresa } from '../models/index.js'
+﻿import { Convocatoria, Empresa } from '../models/relaciones.js'
 
 export function listarEmpresas() {
   return Empresa.findAll({

@@ -8,7 +8,7 @@
     "dev": "node index.js",
     "init": "node index.js --init",
     "start": "node index.js",
-    "seed": "node seed.js"
+    "migrate": "node migrate.js"
   },
   "keywords": [
     "practicas",

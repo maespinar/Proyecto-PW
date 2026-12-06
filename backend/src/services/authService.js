@@ -1,5 +1,5 @@
-import bcrypt from 'bcryptjs'
-import { sequelize } from '../models/index.js'
+﻿import bcrypt from 'bcryptjs'
+import { sequelize } from '../models/relaciones.js'
 import * as usuarioRepo from '../repositories/usuarioRepository.js'
 import * as sesionRepo from '../repositories/sesionRepository.js'
 import { perfilDTO, empresaDTO } from '../utils/serializers.js'

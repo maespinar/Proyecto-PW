@@ -1,5 +1,5 @@
-import { Op } from 'sequelize'
-import { Sesion, Usuario } from '../models/index.js'
+﻿import { Op } from 'sequelize'
+import { Sesion, Usuario } from '../models/relaciones.js'
 import { nuevoToken } from '../utils/ids.js'
 
 const DURACION_MS = 1000 * 60 * 60 * 24 * 7

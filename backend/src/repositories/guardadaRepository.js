@@ -1,4 +1,4 @@
-import { Convocatoria, Empresa, Guardada } from '../models/index.js'
+﻿import { Convocatoria, Empresa, Guardada } from '../models/relaciones.js'
 
 const incluirConvocatoria = [{
   model: Convocatoria,
