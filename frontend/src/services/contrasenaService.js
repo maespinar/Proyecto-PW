@@ -1,25 +1,25 @@
-import { verificarClaveActual } from './sesionService'
+import { apiFetch } from '../api'
 import { validarCambioContrasena } from '../utils/validarCambioContrasena'
 
-// Primera entrega: solo verifica la cuenta de demostración. No almacena claves
-// ni modifica credenciales o sesiones. Sustituir por una petición a la API.
-export async function cambiarContrasena(correo, datos, signal) {
+export async function cambiarContrasena(_correo, datos, signal) {
   if (Object.keys(validarCambioContrasena(datos)).length) throw new Error('Datos inválidos')
   signal?.throwIfAborted()
 
-  await new Promise((resolve, reject) => {
-    const cancelar = () => {
-      clearTimeout(temporizador)
-      reject(signal.reason)
+  try {
+    await apiFetch('/api/auth/password', {
+      method: 'PUT',
+      body: JSON.stringify({
+        claveActual: datos.claveActual,
+        clave: datos.clave,
+      }),
+      signal,
+    })
+    return { claveActualValida: true }
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    if (error.message.includes('actual') || error.message.includes('HTTP 403')) {
+      return { claveActualValida: false }
     }
-    const temporizador = setTimeout(() => {
-      signal?.removeEventListener('abort', cancelar)
-      resolve()
-    }, 900)
-    signal?.addEventListener('abort', cancelar, { once: true })
-  })
-
-  signal?.throwIfAborted()
-  if (globalThis.navigator?.onLine === false) throw new Error('Sin conexión')
-  return { claveActualValida: verificarClaveActual(correo, datos.claveActual) }
+    throw error
+  }
 }

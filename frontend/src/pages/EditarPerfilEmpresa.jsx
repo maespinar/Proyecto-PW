@@ -10,26 +10,32 @@ const distritos = ['San Isidro', 'Miraflores', 'Surco', 'San Borja', 'San Miguel
 export default function EditarPerfilEmpresa() {
     const navigate = useNavigate();
     const { empresa, guardarEmpresa, error: errorCarga, reintentar } = useEmpresa();
-    const [formulario, setFormulario] = useState(empresa);
+    const [borrador, setBorrador] = useState(null);
+    const formulario = borrador || empresa;
     const [guardado, setGuardado] = useState(false);
+    const [guardando, setGuardando] = useState(false);
     const [error, setError] = useState('');
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setFormulario({ ...formulario, [name]: value });
+        setBorrador({ ...formulario, [name]: value });
         setGuardado(false);
     };
 
-    const guardar = () => {
+    const guardar = async () => {
         try {
             const mensaje = validarPerfilEmpresa(formulario);
             if (mensaje) throw new Error(mensaje);
-            guardarEmpresa(formulario);
+            setGuardando(true);
+            await guardarEmpresa(formulario);
+            setBorrador(null);
             setError('');
             setGuardado(true);
-        } catch (error) {
+        } catch (err) {
             setGuardado(false);
-            setError(error.message);
+            setError(err.message);
+        } finally {
+            setGuardando(false);
         }
     };
 
@@ -39,7 +45,7 @@ export default function EditarPerfilEmpresa() {
         {error && <p role='alert'>{error}</p>}
         {guardado && (
             <div className='aviso-ep' role='status'>
-                <p>Tus datos se guardaron en esta demostración local.</p>
+                <p>Tus datos se guardaron correctamente.</p>
                 <button type='button' aria-label='Cerrar aviso' onClick={() => setGuardado(false)}>✕</button>
             </div>
         )}
@@ -54,8 +60,10 @@ export default function EditarPerfilEmpresa() {
                 <h1>Editar perfil de la empresa</h1>
             </div>
             <div className='bts-ep'>
-                <button type='button' className='bt1-ep' onClick={() => navigate('/empresa/perfil')}>Cancelar</button>
-                <button type='button' className='bt2-ep' onClick={guardar}>Guardar cambios</button>
+                <button type='button' className='bt1-ep' onClick={() => navigate('/empresa/perfil')} disabled={guardando}>Cancelar</button>
+                <button type='button' className='bt2-ep' onClick={guardar} disabled={guardando}>
+                    {guardando ? 'Guardando...' : 'Guardar cambios'}
+                </button>
             </div>
         </section>
 
@@ -88,7 +96,7 @@ export default function EditarPerfilEmpresa() {
                         <label className='etiqueta-ep' htmlFor='ep-tamano'>TAMAÑO</label>
                         <select id='ep-tamano' name='tamano' value={formulario.tamano} onChange={handleChange}>
                             {TAMANOS_EMPRESA.map((t) => (
-                                <option key={t.valor} value={t.valor}>{t.etiqueta}</option>
+                                <option key={t} value={t}>{t}</option>
                             ))}
                         </select>
                     </div>

@@ -21,8 +21,6 @@ const FILTROS_VACIOS = {
   soloVigentes: true,
 }
 
-const publicadas = []
-
 const filtrar = (lista, filtros, empresas = []) => {
   const texto = normalizar(filtros.texto.trim())
 
@@ -54,13 +52,25 @@ function Catalogo({ usuario }) {
   const [parametros] = useSearchParams()
   const carreraInicial = CARRERAS.includes(parametros.get('carrera')) ? parametros.get('carrera') : carreraUsuario
 
+  const [publicadas, setPublicadas] = useState([])
   const [cargando, setCargando] = useState(true)
   const [filtros, setFiltros] = useState({ ...FILTROS_VACIOS, texto: parametros.get('q') || '', carreras: carreraInicial ? [carreraInicial] : [] })
   const [orden, setOrden] = useState('cierre')
   const [pagina, setPagina] = useState(1)
 
   useEffect(() => {
-    setTimeout(() => setCargando(false), 400)
+    let activo = true
+    apiFetch('/api/convocatorias')
+      .then((datos) => {
+        if (activo && Array.isArray(datos)) setPublicadas(datos)
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (activo) setCargando(false)
+      })
+    return () => {
+      activo = false
+    }
   }, [])
 
   const cambiarFiltro = (clave, valor) => {

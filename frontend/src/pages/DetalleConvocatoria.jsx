@@ -42,7 +42,7 @@ function DetalleConvocatoria({ usuario }) {
   const empresa = convocatoria.empresa || { nombreComercial: '', iniciales: 'PL' }
   const vigente = estaVigente(convocatoria)
   const guardada = estaGuardada(id)
-  const postulantes = convocatoria.totalPostulantes ?? 0
+  const postulantes = convocatoria.totalPostulantes ?? convocatoria.postulantes ?? 0
   const postulacion = usuario?.rol === 'estudiante'
     ? propias.find((p) => p.convocatoriaId === id)
     : undefined

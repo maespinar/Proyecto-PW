@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { apiFetch } from '../api'
 import { diasParaCierre, estaVigente, formatearFecha, formatearSoles, textoCierre } from '../utils/catalogoUtils'
 import '../styles/Comun.css'
 

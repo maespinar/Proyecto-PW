@@ -2,7 +2,6 @@ import '../styles/MisConvocatorias.css';
 import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useConvocatorias } from '../context/convocatoriasContexto';
-import { buscarConvocatoriaPropia } from '../utils/bandejaUtils';
 
 
 const filtros = [
@@ -12,7 +11,7 @@ const filtros = [
   { valor: 'Borrador', texto: 'Borradores' },
 ];
 
-export default function MisConvocatorias({ usuario }) {
+export default function MisConvocatorias() {
     const { state } = useLocation();
     const [filtro, setFiltro] = useState('Todas');
     const [parametros, setParametros] = useSearchParams();
@@ -51,13 +50,13 @@ export default function MisConvocatorias({ usuario }) {
         setMenuAbierto(null);
     };
 
-    const confirmarCierre = () => {
+    const confirmarCierre = async () => {
         try {
-            cerrarConvocatoria(aCerrar.id);
-            setAviso('La convocatoria «' + aCerrar.puesto + '» se cerró en la demostración local.');
+            await cerrarConvocatoria(aCerrar.id);
+            setAviso('La convocatoria «' + aCerrar.puesto + '» se cerró correctamente.');
             setACerrar(null);
-        } catch (error) {
-            setErrorCierre(error.message);
+        } catch (err) {
+            setErrorCierre(err.message);
         }
     };
 
@@ -165,7 +164,7 @@ export default function MisConvocatorias({ usuario }) {
                 </thead>
                 <tbody>
                     {filtradas.map((c) => {
-                        const compartida = buscarConvocatoriaPropia(c.puesto, usuario.id);
+                        const tieneBandeja = c.estado !== 'Borrador';
                         return (
                         <tr key={c.id}>
                             <td className='mc-puesto'>{c.puesto}</td>
@@ -173,7 +172,7 @@ export default function MisConvocatorias({ usuario }) {
                             <td>{c.publicacion}</td>
                             <td>{c.cierre}</td>
                             <td className='mc-der mc-num'>
-                                {compartida ? <Link to={'/empresa/postulantes/' + compartida.id} aria-label={'Ver postulantes de ' + c.puesto}>{c.postulantes}</Link> : c.postulantes}
+                                {tieneBandeja ? <Link to={'/empresa/postulantes/' + c.id} aria-label={'Ver postulantes de ' + c.puesto}>{c.postulantes}</Link> : c.postulantes}
                             </td>
                             <td>
                                 <span className={'mc-estado mc-' + c.estado.toLowerCase()}>{c.estado}</span>
@@ -188,7 +187,7 @@ export default function MisConvocatorias({ usuario }) {
                                 >⋯</button>
                               {menuAbierto === c.id && (
                                     <div className='mc-desplegable'>
-                                    {compartida && <Link to={'/empresa/postulantes/' + compartida.id}>Ver postulantes</Link>}
+                                    {tieneBandeja && <Link to={'/empresa/postulantes/' + c.id}>Ver postulantes</Link>}
                                     {c.estado === 'Vigente'
                                         ? <button type='button' onClick={() => abrirModal(c)}>Cerrar convocatoria</button>
                                         : <span className='mc-sin-acciones'>Sin acciones disponibles</span>}
@@ -235,7 +234,7 @@ export default function MisConvocatorias({ usuario }) {
                 En la versión final, al cerrarla los estudiantes ya no podrán postular y la convocatoria saldrá del catálogo.
             </p>
             <p className='mc-modal-alerta'>
-                Simulación local: el cierre se conserva en este panel al recargar. No modifica el catálogo público ni las postulaciones.
+                Esta acción no se puede deshacer. Las postulaciones recibidas se conservan en tu bandeja.
             </p>
             {errorCierre && <p role='alert'>{errorCierre}</p>}
             <div className='mc-modal-botones'>

@@ -37,10 +37,10 @@ function App() {
   }, [pathname, hash, search])
 
   return (
-    <EmpresaProvider>
-      <ConvocatoriasProvider>
+    <EmpresaProvider key={`emp-${usuario?.id || 'visitante'}`} usuario={usuario}>
+      <ConvocatoriasProvider key={`conv-${usuario?.id || 'visitante'}`} usuario={usuario}>
         <PostulacionesProvider key={usuario?.id || 'visitante'} usuario={usuario}>
-          <GuardadasProvider>
+          <GuardadasProvider key={`guard-${usuario?.id || 'visitante'}`} usuario={usuario}>
             <div className={esPanelEmpresa ? 'hu3 hu3-aplicacion' : undefined}>
               <Header usuario={usuario} onCerrarSesion={cerrarSesion} panelEmpresa={esPanelEmpresa} />
               <main>
