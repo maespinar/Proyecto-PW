@@ -69,7 +69,7 @@ export default function FormularioInicioSesion({ onIniciarSesion }) {
         return
       }
       try {
-        onIniciarSesion(resultado.cuentaId, recordar)
+        onIniciarSesion({ token: resultado.token, usuario: resultado.usuario }, recordar)
       } catch {
         setEstado('persistencia')
         return

@@ -1,36 +1,78 @@
-import { useState } from 'react';
-import { convocatoriasIniciales, leerConvocatorias, guardarConvocatorias } from '../services/persistenciaService';
+import { useEffect, useState } from 'react';
+import { apiFetch } from '../api';
 import { ConvocatoriasContext } from './convocatoriasContexto';
 
-function leerInicial() {
-  try {
-    return { datos: leerConvocatorias(), error: '' };
-  } catch (error) {
-    return { datos: convocatoriasIniciales, error: error.message };
-  }
+const ESTADOS_UI = {
+  publicada: 'Vigente',
+  cerrada: 'Cerrada',
+  borrador: 'Borrador',
+};
+
+const formatearFecha = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '—');
+
+function mapearConvocatoria(c) {
+  return {
+    ...c,
+    carreras: Array.isArray(c.carreras) ? c.carreras.join(', ') || '—' : c.carreras || '—',
+    publicacion: formatearFecha(c.fechaPublicacion),
+    cierre: formatearFecha(c.fechaCierre),
+    postulantes: Number(c.postulantes ?? 0),
+    estado: ESTADOS_UI[c.estado] || c.estado || 'Borrador',
+  };
 }
 
-export default function ConvocatoriasProvider({ children }) {
-  const [estado, setEstado] = useState(leerInicial);
-  const lista = estado.datos;
+export default function ConvocatoriasProvider({ children, usuario }) {
+  const [lista, setLista] = useState([]);
+  const [error, setError] = useState('');
+  const [cargando, setCargando] = useState(false);
+  const [intento, setIntento] = useState(0);
 
-  const actualizar = (nueva) => {
-    guardarConvocatorias(nueva);
-    setEstado({ datos: nueva, error: '' });
+  useEffect(() => {
+    if (usuario?.rol !== 'empresa' || !usuario?.id) return;
+
+    let activo = true;
+    apiFetch(`/api/empresas/${usuario.id}/convocatorias`)
+      .then((datos) => {
+        if (!activo) return;
+        setLista(Array.isArray(datos) ? datos.map(mapearConvocatoria) : []);
+        setError('');
+      })
+      .catch((err) => {
+        if (!activo) return;
+        setError(err.message || 'No se pudieron cargar las convocatorias.');
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [usuario, intento]);
+
+  const cerrarConvocatoria = async (id) => {
+    const actualizada = await apiFetch(`/api/convocatorias/${id}/estado`, {
+      method: 'PATCH',
+      body: JSON.stringify({ estado: 'cerrada' }),
+    });
+    const mapeada = mapearConvocatoria(actualizada);
+    setLista((actual) => actual.map((c) => (c.id === id ? mapeada : c)));
+    return mapeada;
   };
 
-  const cerrarConvocatoria = (id) => {
-    actualizar(lista.map((c) => (c.id === id ? { ...c, estado: 'Cerrada' } : c)));
-  };
-
-  const agregarConvocatoria = (nueva) => {
-    const id = Math.max(0, ...lista.map((c) => c.id)) + 1;
-    actualizar([{ ...nueva, id }, ...lista]);
+  const agregarConvocatoria = async (nueva) => {
+    const creada = await apiFetch('/api/convocatorias', {
+      method: 'POST',
+      body: JSON.stringify(nueva),
+    });
+    const mapeada = mapearConvocatoria(creada);
+    setLista((actual) => [mapeada, ...actual]);
+    return mapeada;
   };
 
   return (
     <ConvocatoriasContext.Provider
-      value={{ lista, cerrarConvocatoria, agregarConvocatoria, error: estado.error, reintentar: () => setEstado(leerInicial()) }}
+      value={{ lista, cerrarConvocatoria, agregarConvocatoria, cargando, error, reintentar: () => setIntento((n) => n + 1) }}
     >
       {children}
     </ConvocatoriasContext.Provider>

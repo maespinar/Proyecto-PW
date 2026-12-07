@@ -1,4 +1,3 @@
-import { apiFetch } from '../api'
 import { normalizar } from './catalogoUtils'
 
 export const ESTADOS_BANDEJA = {

@@ -1,5 +1,4 @@
 // Persistencia de la demostración de HU-3; sustituible por una API.
-import { apiFetch } from '../api'
 import { TAMANOS_EMPRESA } from '../constants/catalogos'
 
 const empresaSemilla = { id: 'e01', nombreComercial: '', razonSocial: '', ruc: '', sector: '', tamano: '', distrito: '', descripcion: '', sitioWeb: '', direccion: '', correo: '', telefono: '' }

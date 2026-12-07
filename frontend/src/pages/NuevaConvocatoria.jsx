@@ -20,8 +20,6 @@ const jornadas = ['Medio tiempo', 'Tiempo completo'];
 const distritos = ['San Isidro', 'Miraflores', 'Surco', 'San Borja', 'San Miguel', 'La Molina'];
 const ciclos = ['Primero', 'Segundo', 'Tercero', 'Cuarto', 'Quinto', 'Sexto', 'Séptimo', 'Octavo', 'Noveno', 'Décimo'];
 
-const aFecha = (iso) => (iso ? iso.split('-').reverse().join('/') : '—');
-
 export default function NuevaConvocatoria() {
     const [formulario, setFormulario] = useState({
             titulo: '',
@@ -46,28 +44,45 @@ export default function NuevaConvocatoria() {
     const navigate = useNavigate();
     const { agregarConvocatoria } = useConvocatorias();
     const [intento, setIntento] = useState(false);
+    const [guardando, setGuardando] = useState(false);
     const [errorGuardado, setErrorGuardado] = useState('');
 
     const errores = intento ? validarConvocatoria(formulario) : {};
     const cantidad = Object.keys(errores).length;
 
-    const publicar = () => {
+    const enviar = async (estadoDestino) => {
         setIntento(true);
         setErrorGuardado('');
         const nuevosErrores = validarConvocatoria(formulario);
         if (Object.keys(nuevosErrores).length === 0) {
             try {
-                agregarConvocatoria({
-                    ...formulario, habilidades,
+                setGuardando(true);
+                const cicloNum = ciclos.indexOf(formulario.cicloMinimo) + 1;
+                await agregarConvocatoria({
                     puesto: formulario.titulo.trim(),
-                    carreras: carreras.join(', ') || '—',
-                    publicacion: aFecha(formulario.fechaPublicacion),
-                    cierre: aFecha(formulario.fechaCierre),
-                    postulantes: 0, estado: 'Vigente',
+                    descripcion: formulario.descripcion.trim() || formulario.titulo.trim(),
+                    funciones: formulario.funciones.split('\n').map((f) => f.trim()).filter(Boolean),
+                    carreras,
+                    cicloMinimo: cicloNum > 0 ? cicloNum : 1,
+                    habilidades,
+                    modalidad: formulario.modalidad || 'Híbrido',
+                    jornada: formulario.jornada || 'Medio tiempo',
+                    distrito: formulario.distrito || 'San Isidro',
+                    subvencion: Number(formulario.subvencion) || 0,
+                    beneficios: formulario.beneficios,
+                    fechaPublicacion: formulario.fechaPublicacion || null,
+                    fechaCierre: formulario.fechaCierre,
+                    vacantes: Number(formulario.vacantes) || 1,
+                    estado: estadoDestino,
                 });
-                navigate('/empresa/convocatorias', { state: { aviso: 'Convocatoria guardada en el panel local de demostración.' } });
+                const aviso = estadoDestino === 'borrador'
+                    ? 'Convocatoria guardada como borrador.'
+                    : 'Convocatoria publicada correctamente.';
+                navigate('/empresa/convocatorias', { state: { aviso } });
             } catch (error) {
                 setErrorGuardado(error.message);
+            } finally {
+                setGuardando(false);
             }
         } else {
             document.getElementById('nc-' + Object.keys(nuevosErrores)[0])?.focus();
@@ -119,14 +134,14 @@ export default function NuevaConvocatoria() {
                 <h1>Nueva Convocatoria</h1>
             </div>
             <div className='nc-botones'>
-                <button type='button' className='nc-btn-borrador'>Guardar como borrador</button>
+                <button type='button' className='nc-btn-borrador' onClick={() => enviar('borrador')} disabled={guardando}>Guardar como borrador</button>
                 <button
                     type='button'
                     className='nc-btn-publicar'
-                    onClick={publicar}
-                    disabled={cantidad > 0}
+                    onClick={() => enviar('publicada')}
+                    disabled={cantidad > 0 || guardando}
                 >
-                    Publicar convocatoria
+                    {guardando ? 'Publicando...' : 'Publicar convocatoria'}
                 </button>
             </div>
         </section>
@@ -361,7 +376,7 @@ export default function NuevaConvocatoria() {
 
                 <section className='nc-aviso'>
                     <span className='nc-aviso-icono'>i</span>
-                    <p>Demostración local: guarda la convocatoria en este panel y vuelve a Mis convocatorias. Se conserva al recargar; todavía no se publica en el catálogo ni se envían correos.</p>
+                    <p>Al publicar, la convocatoria queda visible para todos los estudiantes cuya carrera coincida. Puedes editarla o cerrarla en cualquier momento desde «Mis convocatorias».</p>
                 </section>
             </div>
         </div>

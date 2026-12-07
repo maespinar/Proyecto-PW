@@ -1,4 +1,3 @@
-import { apiFetch } from '../api'
 import { estaVigente, formatearFecha } from './catalogoUtils'
 import { ESTADOS_POSTULACION } from '../constants/catalogos'
 

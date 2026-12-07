@@ -3,9 +3,9 @@ import pg from 'pg';
 
 const hostname = 'localhost';
 const username = 'postgres';
-const password = 'adrian';
+const password = 'Diego2706';
 const database = 'proyecto_pw_db';
-const port =  5432;
+const port = 5432;
 const dialect = 'postgres';
 
 const sequelize = new Sequelize(database, username, password, {

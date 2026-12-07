@@ -1,17 +1,28 @@
 import { useEffect, useState } from 'react'
-import { cerrarSesionGuardada, guardarSesion, obtenerSesionGuardada, suscribirCambiosSesion } from '../services/sesionService'
+import {
+  cerrarSesionRemota,
+  guardarSesion,
+  obtenerSesionGuardada,
+  suscribirCambiosSesion,
+  verificarSesionActual,
+} from '../services/sesionService'
 
 export function useSesion() {
   const [usuario, setUsuario] = useState(obtenerSesionGuardada)
 
-  useEffect(() => suscribirCambiosSesion(setUsuario), [])
+  useEffect(() => {
+    verificarSesionActual().then((usuarioActual) => {
+      if (usuarioActual) setUsuario(usuarioActual)
+    })
+    return suscribirCambiosSesion(setUsuario)
+  }, [])
 
-  function iniciarSesion(cuentaId, recordar) {
-    setUsuario(guardarSesion(cuentaId, recordar))
+  function iniciarSesion(datosSesion, recordar) {
+    setUsuario(guardarSesion(datosSesion, recordar))
   }
 
   function cerrarSesion() {
-    cerrarSesionGuardada()
+    cerrarSesionRemota()
     setUsuario(null)
   }
 
